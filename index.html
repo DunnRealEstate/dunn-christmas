@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dunn Family Christmas 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm, plain, a little festive. A family thing, not a store.
+   IDEA: a gift tag tied to a wrapped present.
+   PICTURE: a big wrapped box with a ribbon on the landing page; the two buttons are tags.
+   COLOUR and TYPE: evergreen field, white cards, cranberry accent, a touch of gold. Young Serif titles, Figtree body.
+   LAYOUT: one centered column, phone first. */
+:root{color-scheme:light dark;
+--bg:light-dark(#0f3d2e,#0a2a20);--band:light-dark(#f6f4ee,#11211b);--card:light-dark(#fff,#18302a);
+--ink:light-dark(#18231f,#eef3ef);--soft:light-dark(#5d6b65,#a9bab2);--line:light-dark(#e3e0d6,#2a4740);
+--red:#c8233c;--red2:light-dark(#a51b30,#e0475d);--gold:#e2b53b;--green:light-dark(#0f3d2e,#7fd1ad)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--band);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Young Serif",Georgia,serif;font-weight:400;line-height:1.1;text-wrap:balance;margin:0}
+.top{background:var(--bg);color:#fff;padding:18px max(5vw,16px);display:flex;align-items:center;gap:12px}
+.top a{color:#fff;text-decoration:none;font-family:"Young Serif",serif;font-size:20px}
+.top .back{margin-left:auto;font:600 15px Figtree,sans-serif;opacity:.85;padding:10px 4px}
+main{max-width:680px;margin:0 auto;padding:24px 16px 60px}
+.view{display:none}.view.on{display:block}
+/* landing */
+.hero{background:var(--bg);color:#fff;text-align:center;padding:28px 16px 40px}
+.hero h1{font-size:clamp(34px,8vw,52px);margin-top:6px}
+.hero p{margin:10px auto 0;max-width:30em;opacity:.85}
+.gift{width:min(240px,62vw);display:block;margin:0 auto}
+@media(prefers-reduced-motion:no-preference){.gift .bow{transform-origin:120px 72px;animation:wig 3.5s ease-in-out infinite}@keyframes wig{0%,80%,100%{transform:rotate(0)}85%{transform:rotate(-6deg)}92%{transform:rotate(5deg)}}}
+.tags{display:grid;gap:14px;max-width:520px;margin:-22px auto 0;padding:0 16px}
+.tag{display:flex;align-items:center;gap:16px;background:var(--card);color:var(--ink);border:0;border-radius:14px 40px 40px 14px;padding:22px 24px;font:600 21px Figtree,sans-serif;text-align:left;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.14);text-decoration:none;min-height:84px}
+.tag:hover{transform:translateY(-1px)}
+.tag .hole{flex:none;width:18px;height:18px;border-radius:50%;border:3px solid var(--line);background:var(--band)}
+.tag small{display:block;font-weight:400;font-size:15px;color:var(--soft)}
+.tag.red .hole{border-color:var(--red)}.tag.gold .hole{border-color:var(--gold)}
+.foot{text-align:center;margin:34px 0 0;font-size:14px;color:var(--soft)}
+.foot button{background:none;border:0;color:var(--soft);text-decoration:underline;font:inherit;cursor:pointer;padding:10px}
+/* forms */
+label{display:block;font-weight:600;font-size:15px;margin:14px 0 6px}
+label .opt{font-weight:400;color:var(--soft)}
+input,select,textarea{width:100%;font:16px Figtree,sans-serif;padding:12px 14px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);min-height:48px}
+textarea{min-height:72px;resize:vertical}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 20px;border-radius:999px;border:0;background:var(--red);color:#fff;font:600 16px Figtree,sans-serif;cursor:pointer}
+.btn:hover{background:var(--red2)}.btn[disabled]{opacity:.5;cursor:default}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.btn.small{min-height:44px;padding:0 16px;font-size:15px}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+@media(max-width:480px){.two{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 18px 20px;margin-top:18px}
+.card h2{font-size:26px}
+.lead{color:var(--soft);margin:6px 0 0}
+.who{font-size:32px;margin-bottom:4px}
+/* items */
+.items{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:10px}
+.item{border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--card);display:grid;gap:6px}
+.item.done{opacity:.72}
+.item .nm{font-weight:600;font-size:17px;overflow-wrap:anywhere}
+.item .meta{font-size:15px;color:var(--soft);overflow-wrap:anywhere}
+.item .price{white-space:nowrap;font-weight:600;color:var(--green)}
+.item a{color:var(--red2);font-weight:600;overflow-wrap:anywhere}
+.item .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px;align-items:center}
+.badge{display:inline-flex;align-items:center;gap:6px;font-weight:600;font-size:15px;color:var(--green)}
+.empty{color:var(--soft);padding:14px;border:1.5px dashed var(--line);border-radius:12px;text-align:center}
+.person{margin-top:26px}
+.person h2{font-size:28px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.person h2 span{font:500 15px Figtree,sans-serif;color:var(--soft)}
+.note{font-size:14px;color:var(--soft);margin-top:10px}
+.link{background:none;border:0;color:var(--red2);font:600 15px Figtree,sans-serif;cursor:pointer;padding:10px 0;text-decoration:underline}
+.status{margin-top:12px;font-size:15px;color:var(--soft)}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:var(--band);padding:12px 18px;border-radius:999px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw}
+.toast.on{opacity:1}
+.lock{display:flex;gap:10px;align-items:flex-start;background:light-dark(#fbf3dc,#2a2a17);border-radius:12px;padding:12px 14px;margin-top:14px;font-size:15px}
+</style>
+</head>
+<body>
+
+<div id="home" class="view">
+  <div class="hero">
+    <svg class="gift" viewBox="0 0 240 200" aria-hidden="true">
+      <ellipse cx="120" cy="190" rx="92" ry="8" fill="#000" opacity=".22"/>
+      <rect x="34" y="92" width="172" height="96" rx="6" fill="#c8233c"/>
+      <rect x="34" y="92" width="172" height="20" fill="#000" opacity=".12"/>
+      <rect x="24" y="72" width="192" height="30" rx="6" fill="#de3a52"/>
+      <rect x="24" y="72" width="192" height="6" rx="3" fill="#fff" opacity=".25"/>
+      <rect x="108" y="72" width="24" height="116" fill="#e2b53b"/>
+      <rect x="108" y="72" width="7" height="116" fill="#fff" opacity=".3"/>
+      <g class="bow">
+        <path d="M120 72c-18-26-52-34-56-14-4 18 30 18 56 14z" fill="#e2b53b"/>
+        <path d="M120 72c18-26 52-34 56-14 4 18-30 18-56 14z" fill="#e2b53b"/>
+        <path d="M120 72c-12-14-34-22-40-12" stroke="#b98d1f" stroke-width="3" fill="none"/>
+        <path d="M120 72c12-14 34-22 40-12" stroke="#b98d1f" stroke-width="3" fill="none"/>
+        <circle cx="120" cy="72" r="10" fill="#f0c95a"/>
+      </g>
+      <g fill="#fff" opacity=".7"><circle cx="30" cy="30" r="2.5"/><circle cx="208" cy="22" r="2"/><circle cx="190" cy="52" r="1.6"/><circle cx="52" cy="54" r="1.6"/><circle cx="12" cy="80" r="1.4"/><circle cx="228" cy="90" r="1.6"/></g>
+    </svg>
+    <h1>Dunn Family Christmas 2026</h1>
+    <p>Put your list up, shop for your two people, and nobody finds out who drew who.</p>
+  </div>
+  <div class="tags">
+    <a class="tag red" href="#wishlist"><span class="hole"></span><span>Add My Wishlist<small>What you'd like this year</small></span></a>
+    <a class="tag gold" href="#shop"><span class="hole"></span><span>Shop for My People<small>See your two lists</small></span></a>
+  </div>
+  <main>
+    <p class="foot" id="conn">Connecting…</p>
+    <p class="foot"><button id="editNames">Edit family names</button></p>
+  </main>
+</div>
+
+<div id="wishlist" class="view">
+  <div class="top"><a href="#">Dunn Family Christmas</a><a class="back" href="#">Home</a></div>
+  <main>
+    <h1 class="who">My wishlist</h1>
+    <label for="wName">Who are you?</label>
+    <select id="wName"></select>
+    <div id="wBody"></div>
+  </main>
+</div>
+
+<div id="shop" class="view">
+  <div class="top"><a href="#">Dunn Family Christmas</a><a class="back" href="#">Home</a></div>
+  <main>
+    <h1 class="who">Shop for my people</h1>
+    <label for="sName">Who are you?</label>
+    <select id="sName"></select>
+    <div id="sBody"></div>
+  </main>
+</div>
+
+<div id="names" class="view">
+  <div class="top"><a href="#">Dunn Family Christmas</a><a class="back" href="#">Home</a></div>
+  <main>
+    <h1 class="who">Family names</h1>
+    <p class="lead">One name per line. These fill the "Who are you?" dropdowns.</p>
+    <label for="namesBox">Names</label>
+    <textarea id="namesBox" rows="10"></textarea>
+    <div class="row"><button class="btn" id="saveNames">Save names</button><a class="btn ghost" href="#">Cancel</a></div>
+  </main>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script type="module">
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+import { getFirestore, doc, collection, getDoc, setDoc, updateDoc, deleteDoc, addDoc, onSnapshot, query, orderBy } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+
+/* ===== PASTE YOUR FIREBASE CONFIG HERE ===== */
+const firebaseConfig = {
+  apiKey: "AIzaSyBeFP5tQ6aIIidr1pZ8F_kEaXTAEZX-KU8",
+  authDomain: "dunn-christmas.firebaseapp.com",
+  projectId: "dunn-christmas",
+  storageBucket: "dunn-christmas.firebasestorage.app",
+  messagingSenderId: "176021848971",
+  appId: "1:176021848971:web:372eb7d2576b647496258e"
+};
+/* =========================================== */
+
+/* Small wrapper so the page code stays simple. */
+function makeDb() {
+  const fs = getFirestore(initializeApp(firebaseConfig));
+  const wrapSnap = s => ({ id: s.id, exists: s.exists(), data: () => s.data() });
+  const docRef = p => {
+    const r = doc(fs, p);
+    return { get: async () => wrapSnap(await getDoc(r)), set: d => setDoc(r, d), update: d => updateDoc(r, d), delete: () => deleteDoc(r),
+             onSnapshot: (n, e) => onSnapshot(r, s => n(wrapSnap(s)), e) };
+  };
+  const colRef = (p, order) => {
+    const c = collection(fs, p);
+    return { add: d => addDoc(c, d), orderBy: f => colRef(p, f),
+             onSnapshot: (n, e) => onSnapshot(order ? query(c, orderBy(order)) : c, s => n({ docs: s.docs.map(wrapSnap) }), e) };
+  };
+  return { doc: docRef, collection: p => colRef(p) };
+}
+
+{
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const safeUrl = u => { u = String(u || '').trim(); if (u && !/^https?:\/\//i.test(u)) u = 'https://' + u; return /^https:\/\//i.test(u) ? u : ''; };
+const ls = { get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } },
+             set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
+let toastT;
+const toast = m => { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 2200); };
+
+let db = null;
+let names = [], items = [], bought = {}; // bought: itemId -> true (no buyer stored)
+let priv = { draws: {}, mine: [] };      // private to this viewer: who they drew, which items they marked
+let editing = null, changing = false, readOnly = false;
+let me = ls.get('santa-me', '');
+
+/* ---------- routing ---------- */
+function route() {
+  const h = location.hash.slice(1);
+  const v = ['wishlist', 'shop', 'names'].includes(h) ? h : 'home';
+  document.querySelectorAll('.view').forEach(e => e.classList.toggle('on', e.id === v));
+  if (v === 'names') $('#namesBox').value = names.join('\n');
+  if (v === 'wishlist') renderWish();
+  if (v === 'shop') renderShop();
+  window.scrollTo(0, 0);
+}
+addEventListener('hashchange', route);
+$('#editNames').onclick = () => location.hash = 'names';
+
+/* ---------- name pickers ---------- */
+function fillPickers() {
+  for (const id of ['#wName', '#sName']) {
+    const s = $(id);
+    s.innerHTML = '<option value="">Pick your name</option>' + names.map(n => `<option${n === me ? ' selected' : ''}>${esc(n)}</option>`).join('');
+  }
+}
+for (const id of ['#wName', '#sName']) $(id).onchange = e => { me = e.target.value; ls.set('santa-me', me); editing = null; changing = false; fillPickers(); renderWish(); renderShop(); };
+
+function noNames(el) {
+  el.innerHTML = `<div class="card"><h2>No family names yet</h2><p class="lead">Add everyone's name first.</p><div class="row"><a class="btn" href="#names">Add family names</a></div></div>`;
+}
+
+/* ---------- wishlist ---------- */
+function renderWish() {
+  const el = $('#wBody');
+  if (!names.length) return noNames(el);
+  if (!me) { el.innerHTML = '<p class="status">Pick your name to see your list.</p>'; return; }
+  const mineList = items.filter(i => i.owner === me);
+  const e = editing ? items.find(i => i.id === editing) || {} : {};
+  el.innerHTML = `
+  <form class="card" id="itemForm">
+    <h2>${editing ? 'Edit item' : 'Add an item'}</h2>
+    <label for="fName">Item name</label><input id="fName" required maxlength="140" value="${esc(e.name)}" placeholder="Wool socks">
+    <label for="fLink">Link <span class="opt">(optional)</span></label><input id="fLink" type="url" inputmode="url" maxlength="800" value="${esc(e.link)}" placeholder="https://…">
+    <div class="two">
+      <div><label for="fPrice">Price <span class="opt">(optional)</span></label><input id="fPrice" maxlength="20" inputmode="decimal" value="${esc(e.price)}" placeholder="$25"></div>
+      <div><label for="fNotes">Notes <span class="opt">(optional)</span></label><input id="fNotes" maxlength="300" value="${esc(e.notes)}" placeholder="Size L, navy"></div>
+    </div>
+    <div class="row"><button class="btn" ${readOnly ? 'disabled' : ''}>${editing ? 'Save changes' : 'Add to my list'}</button>${editing ? '<button type="button" class="btn ghost" id="cancelEdit">Cancel</button>' : ''}</div>
+  </form>
+  <div class="person"><h2>${esc(me)}'s list <span>${mineList.length} item${mineList.length === 1 ? '' : 's'}</span></h2>
+  ${mineList.length ? `<ul class="items">${mineList.map(i => `
+    <li class="item">${itemInfo(i)}
+      <div class="acts"><button class="btn ghost small" data-edit="${esc(i.id)}">Edit</button><button class="btn ghost small" data-del="${esc(i.id)}">Delete</button></div>
+    </li>`).join('')}</ul>` : '<div class="empty">Nothing on your list yet.</div>'}
+  <div class="lock">🔒 <span>You'll never see whether anything on your list has been bought. Act surprised.</span></div></div>`;
+  $('#itemForm').onsubmit = saveItem;
+  const c = $('#cancelEdit'); if (c) c.onclick = () => { editing = null; renderWish(); };
+  el.querySelectorAll('[data-edit]').forEach(b => b.onclick = () => { editing = b.dataset.edit; renderWish(); $('#fName').focus(); });
+  el.querySelectorAll('[data-del]').forEach(b => b.onclick = () => delItem(b.dataset.del, b));
+}
+
+function itemInfo(i) {
+  const url = safeUrl(i.link);
+  return `<div class="nm">${esc(i.name)} ${i.price ? `<span class="price">· ${esc(i.price)}</span>` : ''}</div>
+    ${i.notes ? `<div class="meta">${esc(i.notes)}</div>` : ''}
+    ${url ? `<div class="meta"><a href="${esc(url)}" target="_blank" rel="noopener">View item ↗</a></div>` : ''}`;
+}
+
+async function saveItem(ev) {
+  ev.preventDefault();
+  if (!db) return toast("Can't save right now");
+  const data = { owner: me, name: $('#fName').value.trim(), link: $('#fLink').value.trim(), price: $('#fPrice').value.trim(), notes: $('#fNotes').value.trim() };
+  if (!data.name) return;
+  const btn = ev.target.querySelector('.btn'); btn.disabled = true;
+  try {
+    if (editing) { await db.doc('items/' + editing).update(data); toast('Saved'); }
+    else { data.created = Date.now(); await db.collection('items').add(data); toast('Added to your list'); }
+    editing = null; renderWish();
+  } catch (e) { btn.disabled = false; writeFail(e); }
+}
+
+const pendingDel = {};
+async function delItem(id, b) {
+  if (pendingDel[id] !== true) { pendingDel[id] = true; b.textContent = 'Tap again to delete'; setTimeout(() => { if (pendingDel[id]) { pendingDel[id] = false; b.textContent = 'Delete'; } }, 3000); return; }
+  pendingDel[id] = false; b.disabled = true;
+  try { await db.doc('items/' + id).delete(); try { await db.doc('bought/' + id).delete(); } catch {} toast('Deleted'); }
+  catch (e) { b.disabled = false; writeFail(e); }
+}
+
+/* ---------- shopping ---------- */
+function renderShop() {
+  const el = $('#sBody');
+  if (!names.length) return noNames(el);
+  if (!me) { el.innerHTML = '<p class="status">Pick your name to see who you\'re shopping for.</p>'; return; }
+  const drew = priv.draws[me];
+  const others = names.filter(n => n !== me);
+  if (!drew || changing) {
+    const opt = sel => '<option value="">Choose…</option>' + others.map(n => `<option${n === sel ? ' selected' : ''}>${esc(n)}</option>`).join('');
+    el.innerHTML = `<form class="card" id="drawForm">
+      <h2>Who did you draw?</h2>
+      <p class="lead">Pick the two names you pulled. This is saved only on this device, and nobody else can see it. If you switch phones, just pick them again.</p>
+      <div class="two"><div><label for="d1">First person</label><select id="d1" required>${opt(drew?.[0])}</select></div>
+      <div><label for="d2">Second person</label><select id="d2" required>${opt(drew?.[1])}</select></div></div>
+      <div class="row"><button class="btn">Save my people</button>${drew ? '<button type="button" class="btn ghost" id="cancelDraw">Cancel</button>' : ''}</div>
+      <p class="note" id="drawErr"></p>
+    </form>`;
+    $('#drawForm').onsubmit = saveDraw;
+    const c = $('#cancelDraw'); if (c) c.onclick = () => { changing = false; renderShop(); };
+    return;
+  }
+  el.innerHTML = drew.map(p => {
+    const list = items.filter(i => i.owner === p);
+    return `<section class="person"><h2>${esc(p)} <span>${list.length} item${list.length === 1 ? '' : 's'}</span></h2>
+    ${list.length ? `<ul class="items">${list.map(i => {
+      const isB = !!bought[i.id], mine = priv.mine.includes(i.id);
+      const act = !isB ? `<button class="btn small" data-buy="${esc(i.id)}">I bought this</button>`
+        : mine ? `<span class="badge">✓ You got this</span><button class="link" data-undo="${esc(i.id)}">Undo</button>`
+        : `<span class="badge">✓ Already purchased</span>`;
+      return `<li class="item${isB ? ' done' : ''}">${itemInfo(i)}<div class="acts">${act}</div></li>`;
+    }).join('')}</ul>` : `<div class="empty">${esc(p)} hasn't added anything yet. Check back later.</div>`}</section>`;
+  }).join('') + `<p class="note">Purchased items show up for anyone shopping for the same person, but never who bought them.</p>
+    <button class="link" id="changeDraw">Picked the wrong names? Change my people</button>`;
+  $('#changeDraw').onclick = () => { changing = true; renderShop(); };
+  el.querySelectorAll('[data-buy]').forEach(b => b.onclick = () => markBought(b.dataset.buy, b));
+  el.querySelectorAll('[data-undo]').forEach(b => b.onclick = () => undoBought(b.dataset.undo, b));
+}
+
+async function saveDraw(ev) {
+  ev.preventDefault();
+  const a = $('#d1').value, b = $('#d2').value;
+  if (!a || !b) return;
+  if (a === b) { $('#drawErr').textContent = 'Those are the same person. Pick two different names.'; return; }
+  const next = { ...priv, draws: { ...priv.draws, [me]: [a, b] } };
+  if (await savePriv(next)) { changing = false; renderShop(); toast('Saved on this device. Only you can see it.'); }
+}
+
+async function markBought(id, b) {
+  b.disabled = true;
+  const item = items.find(i => i.id === id);
+  try {
+    await db.doc('bought/' + id).set({ at: Date.now(), for: item?.owner || '' });
+    bought[id] = true;
+    await savePriv({ ...priv, mine: [...new Set([...priv.mine, id])] });
+    renderShop(); toast('Marked as purchased');
+  } catch (e) { b.disabled = false; writeFail(e); }
+}
+
+async function undoBought(id, b) {
+  b.disabled = true;
+  try {
+    await db.doc('bought/' + id).delete();
+    delete bought[id];
+    await savePriv({ ...priv, mine: priv.mine.filter(x => x !== id) });
+    renderShop(); toast('Undone');
+  } catch (e) { b.disabled = false; writeFail(e); }
+}
+
+/* Who you drew, and which items you marked, are saved ONLY on this device.
+   They never go to the shared database, so nobody (the site owner included) can see them. */
+function savePriv(next) { priv = next; ls.set('santa-priv', priv); return Promise.resolve(true); }
+
+/* ---------- names ---------- */
+$('#saveNames').onclick = async () => {
+  const list = [...new Set($('#namesBox').value.split(/\n|,/).map(s => s.trim()).filter(Boolean))].slice(0, 60);
+  if (!db) return toast("Can't save right now");
+  try { await db.doc('config/family').set({ names: list }); toast('Names saved'); location.hash = ''; }
+  catch (e) { writeFail(e); }
+};
+
+function writeFail(e) {
+  console.error(e);
+  toast('That didn\'t save. Try again.');
+}
+
+/* ---------- boot ---------- */
+route();
+(async () => {
+  priv = { draws: {}, mine: [], ...ls.get('santa-priv', {}) };
+  const conn = $('#conn');
+  const timer = setTimeout(() => conn.textContent = "Can't reach the shared lists yet. Check your connection.", 10000);
+  if (firebaseConfig.apiKey === 'PASTE_HERE') { clearTimeout(timer); conn.textContent = 'Setup needed: paste the Firebase config into index.html.'; return; }
+  try { db = makeDb(); } catch (e) { clearTimeout(timer); conn.textContent = "Couldn't connect to the shared lists."; console.error(e); return; }
+  const ready = () => { clearTimeout(timer); conn.textContent = ''; };
+  db.doc('config/family').onSnapshot(s => {
+    ready();
+    names = s.exists && Array.isArray(s.data().names) ? s.data().names.map(String) : [];
+    if (me && !names.includes(me)) me = '';
+    fillPickers(); route();
+  }, () => { conn.textContent = "Couldn't load the family list."; });
+  db.collection('items').orderBy('created').onSnapshot(s => {
+    ready();
+    items = s.docs.map(d => ({ id: d.id, ...d.data() }));
+    if (editing && !items.some(i => i.id === editing)) editing = null;
+    const v = location.hash.slice(1);
+    if (v === 'wishlist' && !document.activeElement?.closest('#itemForm')) renderWish();
+    if (v === 'shop') renderShop();
+  }, () => {});
+  db.collection('bought').onSnapshot(s => {
+    bought = {}; s.docs.forEach(d => bought[d.id] = true);
+    if (location.hash === '#shop' && !document.activeElement?.closest('#drawForm')) renderShop();
+  }, () => {});
+})();
+}
+</script>
+</body>
+</html>
