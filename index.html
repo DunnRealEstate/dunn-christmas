@@ -75,6 +75,20 @@ textarea{min-height:72px;resize:vertical}
 .status{margin-top:12px;font-size:15px;color:var(--soft)}
 .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:var(--band);padding:12px 18px;border-radius:999px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw}
 .toast.on{opacity:1}
+.photoPick{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+#fPrev{width:84px;height:84px;object-fit:cover;border-radius:10px;border:1px solid var(--line)}
+.photoBtns{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.filebtn{cursor:pointer;margin:0;font-size:15px}
+.sr{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
+#fPhoto:focus-visible+*,.filebtn:focus-within{outline:3px solid var(--gold)}
+.links{display:flex;gap:16px;align-items:center;flex-wrap:wrap}.links .link{padding:6px 0}
+.viewer{position:fixed;inset:0;background:rgba(5,15,11,.82);display:grid;place-items:center;padding:16px;z-index:10}
+.viewer[hidden]{display:none}
+.vbox{position:relative;max-width:min(92vw,720px);max-height:90vh;display:grid;gap:10px;justify-items:center}
+.vbox img{max-width:100%;max-height:80vh;border-radius:12px;background:#fff}
+.vbox img:not([src]){display:none}
+.vbox p{color:#fff;margin:0}
+.vclose{justify-self:end;min-height:44px;padding:0 18px;border-radius:999px;border:0;background:#fff;color:#18231f;font:600 15px Figtree,sans-serif;cursor:pointer}
 .lock{display:flex;gap:10px;align-items:flex-start;background:light-dark(#fbf3dc,#2a2a17);border-radius:12px;padding:12px 14px;margin-top:14px;font-size:15px}
 </style>
 </head>
@@ -141,6 +155,10 @@ textarea{min-height:72px;resize:vertical}
     <textarea id="namesBox" rows="10"></textarea>
     <div class="row"><button class="btn" id="saveNames">Save names</button><a class="btn ghost" href="#">Cancel</a></div>
   </main>
+</div>
+
+<div class="viewer" id="viewer" hidden role="dialog" aria-label="Item photo">
+  <div class="vbox"><button class="vclose" id="viewerClose" aria-label="Close photo">Close</button><img id="viewerImg" alt="Item photo"><p id="viewerMsg"></p></div>
 </div>
 
 <div class="toast" id="toast"></div>
@@ -212,7 +230,7 @@ function fillPickers() {
     s.innerHTML = '<option value="">Pick your name</option>' + names.map(n => `<option${n === me ? ' selected' : ''}>${esc(n)}</option>`).join('');
   }
 }
-for (const id of ['#wName', '#sName']) $(id).onchange = e => { me = e.target.value; ls.set('santa-me', me); editing = null; changing = false; fillPickers(); renderWish(); renderShop(); };
+for (const id of ['#wName', '#sName']) $(id).onchange = e => { me = e.target.value; ls.set('santa-me', me); editing = null; photo = { data: null, remove: false }; changing = false; fillPickers(); renderWish(); renderShop(); };
 
 function noNames(el) {
   el.innerHTML = `<div class="card"><h2>No family names yet</h2><p class="lead">Add everyone's name first.</p><div class="row"><a class="btn" href="#names">Add family names</a></div></div>`;
@@ -234,6 +252,15 @@ function renderWish() {
       <div><label for="fPrice">Price <span class="opt">(optional)</span></label><input id="fPrice" maxlength="20" inputmode="decimal" value="${esc(e.price)}" placeholder="$25"></div>
       <div><label for="fNotes">Notes <span class="opt">(optional)</span></label><input id="fNotes" maxlength="300" value="${esc(e.notes)}" placeholder="Size L, navy"></div>
     </div>
+    <label for="fPhoto">Photo or screenshot <span class="opt">(optional, helps with color, size, style)</span></label>
+    <div class="photoPick">
+      <img id="fPrev" alt="" hidden>
+      <div class="photoBtns">
+        <label class="btn ghost small filebtn" for="fPhoto" id="fPhotoLbl">Add photo</label>
+        <input id="fPhoto" type="file" accept="image/*" class="sr">
+        <button type="button" class="link" id="fPhotoRm" hidden>Remove photo</button>
+      </div>
+    </div>
     <div class="row"><button class="btn" ${readOnly ? 'disabled' : ''}>${editing ? 'Save changes' : 'Add to my list'}</button>${editing ? '<button type="button" class="btn ghost" id="cancelEdit">Cancel</button>' : ''}</div>
   </form>
   <div class="person"><h2>${esc(me)}'s list <span>${mineList.length} item${mineList.length === 1 ? '' : 's'}</span></h2>
@@ -243,8 +270,19 @@ function renderWish() {
     </li>`).join('')}</ul>` : '<div class="empty">Nothing on your list yet.</div>'}
   <div class="lock">🔒 <span>You'll never see whether anything on your list has been bought. Act surprised.</span></div></div>`;
   $('#itemForm').onsubmit = saveItem;
-  const c = $('#cancelEdit'); if (c) c.onclick = () => { editing = null; renderWish(); };
-  el.querySelectorAll('[data-edit]').forEach(b => b.onclick = () => { editing = b.dataset.edit; renderWish(); $('#fName').focus(); });
+  const showPrev = src => { const p = $('#fPrev'); if (src) { p.src = src; p.hidden = false; } else { p.removeAttribute('src'); p.hidden = true; }
+    $('#fPhotoRm').hidden = !src; $('#fPhotoLbl').textContent = src ? 'Change photo' : 'Add photo'; };
+  if (photo.data) showPrev(photo.data);
+  else if (editing && e.hasPhoto && !photo.remove) getPhoto(editing).then(src => { if (editing === e.id && !photo.data && !photo.remove) showPrev(src); });
+  $('#fPhoto').onchange = async ev => {
+    const f = ev.target.files[0]; if (!f) return;
+    try { photo.data = await shrink(f); photo.remove = false; showPrev(photo.data); }
+    catch { toast("Couldn't read that image. Try a different one."); }
+    ev.target.value = '';
+  };
+  $('#fPhotoRm').onclick = () => { photo = { data: null, remove: true }; showPrev(null); };
+  const c = $('#cancelEdit'); if (c) c.onclick = () => { editing = null; photo = { data: null, remove: false }; renderWish(); };
+  el.querySelectorAll('[data-edit]').forEach(b => b.onclick = () => { editing = b.dataset.edit; photo = { data: null, remove: false }; renderWish(); $('#fName').focus(); });
   el.querySelectorAll('[data-del]').forEach(b => b.onclick = () => delItem(b.dataset.del, b));
 }
 
@@ -252,8 +290,44 @@ function itemInfo(i) {
   const url = safeUrl(i.link);
   return `<div class="nm">${esc(i.name)} ${i.price ? `<span class="price">· ${esc(i.price)}</span>` : ''}</div>
     ${i.notes ? `<div class="meta">${esc(i.notes)}</div>` : ''}
-    ${url ? `<div class="meta"><a href="${esc(url)}" target="_blank" rel="noopener">View item ↗</a></div>` : ''}`;
+    ${url || i.hasPhoto ? `<div class="meta links">${url ? `<a href="${esc(url)}" target="_blank" rel="noopener">View item ↗</a>` : ''}${i.hasPhoto ? `<button class="link" data-photo="${esc(i.id)}">See photo</button>` : ''}</div>` : ''}`;
 }
+
+/* ---------- photos ----------
+   Shrunk in the browser to a small JPEG and saved in Firestore (photos/<itemId>), loaded only when someone taps "See photo". */
+let photo = { data: null, remove: false };
+const photoCache = {};
+async function getPhoto(id) {
+  if (photoCache[id]) return photoCache[id];
+  const s = await db.doc('photos/' + id).get();
+  const d = s.exists ? String(s.data().data || '') : '';
+  return (photoCache[id] = d.startsWith('data:image/jpeg;base64,') ? d : '');
+}
+async function shrink(file) {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = await new Promise((ok, bad) => { const i = new Image(); i.onload = () => ok(i); i.onerror = bad; i.src = url; });
+    for (const [max, q] of [[1100, .72], [800, .6], [600, .5]]) {
+      const k = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+      const c = document.createElement('canvas'); c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+      const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(img, 0, 0, c.width, c.height);
+      const out = c.toDataURL('image/jpeg', q);
+      if (out.length < 700000) return out;
+    }
+    throw new Error('too big');
+  } finally { URL.revokeObjectURL(url); }
+}
+document.addEventListener('click', async ev => {
+  const b = ev.target.closest('[data-photo]'); if (!b) return;
+  const box = $('#viewer'), im = $('#viewerImg');
+  im.removeAttribute('src'); $('#viewerMsg').textContent = 'Loading photo…'; box.hidden = false; $('#viewerClose').focus();
+  try { const src = await getPhoto(b.dataset.photo); if (src) { im.src = src; $('#viewerMsg').textContent = ''; } else $('#viewerMsg').textContent = 'Photo not found.'; }
+  catch { $('#viewerMsg').textContent = "Couldn't load the photo."; }
+});
+const closeViewer = () => { $('#viewer').hidden = true; };
+$('#viewerClose').onclick = closeViewer;
+$('#viewer').onclick = ev => { if (ev.target.id === 'viewer') closeViewer(); };
+addEventListener('keydown', ev => { if (ev.key === 'Escape') closeViewer(); });
 
 async function saveItem(ev) {
   ev.preventDefault();
@@ -261,10 +335,18 @@ async function saveItem(ev) {
   const data = { owner: me, name: $('#fName').value.trim(), link: $('#fLink').value.trim(), price: $('#fPrice').value.trim(), notes: $('#fNotes').value.trim() };
   if (!data.name) return;
   const btn = ev.target.querySelector('.btn'); btn.disabled = true;
+  const cur = editing ? items.find(i => i.id === editing) : null;
+  data.hasPhoto = photo.data ? true : photo.remove ? false : !!cur?.hasPhoto;
   try {
+    let id = editing;
+    if (photo.data) {
+      if (!id) id = 'i' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+      await db.doc('photos/' + id).set({ data: photo.data, owner: me });
+      photoCache[id] = photo.data;
+    } else if (photo.remove && id) { await db.doc('photos/' + id).delete(); delete photoCache[id]; }
     if (editing) { await db.doc('items/' + editing).update(data); toast('Saved'); }
-    else { data.created = Date.now(); await db.collection('items').add(data); toast('Added to your list'); }
-    editing = null; renderWish();
+    else { data.created = Date.now(); await db.doc('items/' + (id || ('i' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8)))).set(data); toast('Added to your list'); }
+    editing = null; photo = { data: null, remove: false }; renderWish();
   } catch (e) { btn.disabled = false; writeFail(e); }
 }
 
@@ -272,7 +354,7 @@ const pendingDel = {};
 async function delItem(id, b) {
   if (pendingDel[id] !== true) { pendingDel[id] = true; b.textContent = 'Tap again to delete'; setTimeout(() => { if (pendingDel[id]) { pendingDel[id] = false; b.textContent = 'Delete'; } }, 3000); return; }
   pendingDel[id] = false; b.disabled = true;
-  try { await db.doc('items/' + id).delete(); try { await db.doc('bought/' + id).delete(); } catch {} toast('Deleted'); }
+  try { await db.doc('items/' + id).delete(); try { await db.doc('bought/' + id).delete(); } catch {} try { await db.doc('photos/' + id).delete(); } catch {} toast('Deleted'); }
   catch (e) { b.disabled = false; writeFail(e); }
 }
 
