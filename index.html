@@ -36,7 +36,7 @@ main{max-width:680px;margin:0 auto;padding:24px 16px 60px}
 .tag:hover{transform:translateY(-1px)}
 .tag .hole{flex:none;width:18px;height:18px;border-radius:50%;border:3px solid var(--line);background:var(--band)}
 .tag small{display:block;font-weight:400;font-size:15px;color:var(--soft)}
-.tag.red .hole{border-color:var(--red)}.tag.gold .hole{border-color:var(--gold)}
+.tag.red .hole{border-color:var(--red)}.tag.green .hole{border-color:#2f9e6e}.tag.gold .hole{border-color:var(--gold)}
 .foot{text-align:center;margin:34px 0 0;font-size:14px;color:var(--soft)}
 .foot button{background:none;border:0;color:var(--soft);text-decoration:underline;font:inherit;cursor:pointer;padding:10px}
 /* forms */
@@ -119,6 +119,7 @@ textarea{min-height:72px;resize:vertical}
   <div class="tags">
     <a class="tag red" href="#wishlist"><span class="hole"></span><span>Add My Wishlist<small>What you'd like this year</small></span></a>
     <a class="tag gold" href="#shop"><span class="hole"></span><span>Shop for My People<small>See your two lists</small></span></a>
+    <a class="tag green" href="#kids"><span class="hole"></span><span>Kids' Wishlists<small>Ellie and Clara</small></span></a>
   </div>
   <main>
     <p class="foot" id="conn">Connecting…</p>
@@ -143,6 +144,15 @@ textarea{min-height:72px;resize:vertical}
     <label for="sName">Who are you?</label>
     <select id="sName"></select>
     <div id="sBody"></div>
+  </main>
+</div>
+
+<div id="kids" class="view">
+  <div class="top"><a href="#">Dunn Family Christmas</a><a class="back" href="#">Home</a></div>
+  <main>
+    <h1 class="who">Kids' wishlists</h1>
+    <p class="lead">Ellie and Clara's lists. Everyone can see these and add to them.</p>
+    <div id="kBody"></div>
   </main>
 </div>
 
@@ -213,14 +223,16 @@ let me = ls.get('santa-me', '');
 /* ---------- routing ---------- */
 function route() {
   const h = location.hash.slice(1);
-  const v = ['wishlist', 'shop', 'names'].includes(h) ? h : 'home';
+  const v = ['wishlist', 'shop', 'names', 'kids'].includes(h) ? h : 'home';
   document.querySelectorAll('.view').forEach(e => e.classList.toggle('on', e.id === v));
+  if (v !== 'wishlist') $('#wBody').innerHTML = '';
+  if (v !== 'kids') $('#kBody').innerHTML = '';
   if (v === 'names') $('#namesBox').value = names.join('\n');
   if (v === 'wishlist') renderWish();
   if (v === 'shop') renderShop();
-  window.scrollTo(0, 0);
+  if (v === 'kids') renderKids();
 }
-addEventListener('hashchange', route);
+addEventListener('hashchange', () => { editing = null; photo = { data: null, remove: false }; route(); window.scrollTo(0, 0); });
 $('#editNames').onclick = () => location.hash = 'names';
 
 /* ---------- name pickers ---------- */
@@ -236,21 +248,19 @@ function noNames(el) {
   el.innerHTML = `<div class="card"><h2>No family names yet</h2><p class="lead">Add everyone's name first.</p><div class="row"><a class="btn" href="#names">Add family names</a></div></div>`;
 }
 
-/* ---------- wishlist ---------- */
-function renderWish() {
-  const el = $('#wBody');
-  if (!names.length) return noNames(el);
-  if (!me) { el.innerHTML = '<p class="status">Pick your name to see your list.</p>'; return; }
-  const mineList = items.filter(i => i.owner === me);
-  const e = editing ? items.find(i => i.id === editing) || {} : {};
-  el.innerHTML = `
-  <form class="card" id="itemForm">
-    <h2>${editing ? 'Edit item' : 'Add an item'}</h2>
-    <label for="fName">Item name</label><input id="fName" required maxlength="140" value="${esc(e.name)}" placeholder="Wool socks">
+/* ---------- shared item form ---------- */
+const KIDS = ['Ellie', 'Clara'];
+let kidFor = KIDS[0];
+
+function formHTML(e, kidPick) {
+  return `<form class="card" id="itemForm">
+    <h2>${editing ? 'Edit item' : kidPick ? 'Add something for the kids' : 'Add an item'}</h2>
+    ${kidPick ? `<label for="fKid">Who's it for?</label><select id="fKid">${KIDS.map(k => `<option${k === (e.owner || kidFor) ? ' selected' : ''}>${esc(k)}</option>`).join('')}</select>` : ''}
+    <label for="fName">Item name</label><input id="fName" required maxlength="140" value="${esc(e.name)}" placeholder="${kidPick ? 'Art kit' : 'Wool socks'}">
     <label for="fLink">Link <span class="opt">(optional)</span></label><input id="fLink" type="url" inputmode="url" maxlength="800" value="${esc(e.link)}" placeholder="https://…">
     <div class="two">
       <div><label for="fPrice">Price <span class="opt">(optional)</span></label><input id="fPrice" maxlength="20" inputmode="decimal" value="${esc(e.price)}" placeholder="$25"></div>
-      <div><label for="fNotes">Notes <span class="opt">(optional)</span></label><input id="fNotes" maxlength="300" value="${esc(e.notes)}" placeholder="Size L, navy"></div>
+      <div><label for="fNotes">Notes <span class="opt">(optional)</span></label><input id="fNotes" maxlength="300" value="${esc(e.notes)}" placeholder="${kidPick ? 'Size 6, purple' : 'Size L, navy'}"></div>
     </div>
     <label for="fPhoto">Photo or screenshot <span class="opt">(optional, helps with color, size, style)</span></label>
     <div class="photoPick">
@@ -261,15 +271,13 @@ function renderWish() {
         <button type="button" class="link" id="fPhotoRm" hidden>Remove photo</button>
       </div>
     </div>
-    <div class="row"><button class="btn" ${readOnly ? 'disabled' : ''}>${editing ? 'Save changes' : 'Add to my list'}</button>${editing ? '<button type="button" class="btn ghost" id="cancelEdit">Cancel</button>' : ''}</div>
-  </form>
-  <div class="person"><h2>${esc(me)}'s list <span>${mineList.length} item${mineList.length === 1 ? '' : 's'}</span></h2>
-  ${mineList.length ? `<ul class="items">${mineList.map(i => `
-    <li class="item">${itemInfo(i)}
-      <div class="acts"><button class="btn ghost small" data-edit="${esc(i.id)}">Edit</button><button class="btn ghost small" data-del="${esc(i.id)}">Delete</button></div>
-    </li>`).join('')}</ul>` : '<div class="empty">Nothing on your list yet.</div>'}
-  <div class="lock">🔒 <span>You'll never see whether anything on your list has been bought. Act surprised.</span></div></div>`;
+    <div class="row"><button class="btn">${editing ? 'Save changes' : kidPick ? 'Add to list' : 'Add to my list'}</button>${editing ? '<button type="button" class="btn ghost" id="cancelEdit">Cancel</button>' : ''}</div>
+  </form>`;
+}
+
+function bindForm(el, e, again) {
   $('#itemForm').onsubmit = saveItem;
+  const k = $('#fKid'); if (k) k.onchange = () => { kidFor = k.value; };
   const showPrev = src => { const p = $('#fPrev'); if (src) { p.src = src; p.hidden = false; } else { p.removeAttribute('src'); p.hidden = true; }
     $('#fPhotoRm').hidden = !src; $('#fPhotoLbl').textContent = src ? 'Change photo' : 'Add photo'; };
   if (photo.data) showPrev(photo.data);
@@ -281,10 +289,55 @@ function renderWish() {
     ev.target.value = '';
   };
   $('#fPhotoRm').onclick = () => { photo = { data: null, remove: true }; showPrev(null); };
-  const c = $('#cancelEdit'); if (c) c.onclick = () => { editing = null; photo = { data: null, remove: false }; renderWish(); };
-  el.querySelectorAll('[data-edit]').forEach(b => b.onclick = () => { editing = b.dataset.edit; photo = { data: null, remove: false }; renderWish(); $('#fName').focus(); });
+  const c = $('#cancelEdit'); if (c) c.onclick = () => { editing = null; photo = { data: null, remove: false }; again(); };
+  el.querySelectorAll('[data-edit]').forEach(b => b.onclick = () => { editing = b.dataset.edit; photo = { data: null, remove: false }; again(); $('#itemForm').scrollIntoView({ behavior: 'smooth', block: 'start' }); $('#fName').focus({ preventScroll: true }); });
   el.querySelectorAll('[data-del]').forEach(b => b.onclick = () => delItem(b.dataset.del, b));
 }
+
+/* ---------- wishlist ---------- */
+function renderWish() {
+  const el = $('#wBody');
+  if (!names.length) return noNames(el);
+  if (!me) { el.innerHTML = '<p class="status">Pick your name to see your list.</p>'; return; }
+  const mineList = items.filter(i => i.owner === me);
+  const e = editing ? items.find(i => i.id === editing) || {} : {};
+  el.innerHTML = formHTML(e, false) + `
+  <div class="person"><h2>${esc(me)}'s list <span>${mineList.length} item${mineList.length === 1 ? '' : 's'}</span></h2>
+  ${mineList.length ? `<ul class="items">${mineList.map(i => `
+    <li class="item">${itemInfo(i)}
+      <div class="acts"><button class="btn ghost small" data-edit="${esc(i.id)}">Edit</button><button class="btn ghost small" data-del="${esc(i.id)}">Delete</button></div>
+    </li>`).join('')}</ul>` : '<div class="empty">Nothing on your list yet.</div>'}
+  <div class="lock">🔒 <span>You'll never see whether anything on your list has been bought. Act surprised.</span></div></div>`;
+  bindForm(el, e, renderWish);
+}
+
+/* ---------- kids ---------- */
+function renderKids() {
+  const el = $('#kBody');
+  const e = editing ? items.find(i => i.id === editing) || {} : {};
+  el.innerHTML = formHTML(e, true) + KIDS.map(k => {
+    const list = items.filter(i => i.owner === k);
+    return `<section class="person"><h2>${esc(k)} <span>${list.length} item${list.length === 1 ? '' : 's'}</span></h2>
+    ${list.length ? `<ul class="items">${list.map(i => `<li class="item${bought[i.id] ? ' done' : ''}">${itemInfo(i)}
+      <div class="acts">${buyAct(i)}</div>
+      <div class="acts"><button class="link" data-edit="${esc(i.id)}">Edit</button><button class="link" data-del="${esc(i.id)}">Delete</button></div></li>`).join('')}</ul>`
+      : `<div class="empty">Nothing on ${esc(k)}'s list yet.</div>`}</section>`;
+  }).join('') + '<p class="note">Anyone in the family can add to these lists or mark things bought. Nobody sees who bought what.</p>';
+  bindForm(el, e, renderKids);
+  bindBuy(el);
+}
+
+function buyAct(i) {
+  const isB = !!bought[i.id], mine = priv.mine.includes(i.id);
+  return !isB ? `<button class="btn small" data-buy="${esc(i.id)}">I bought this</button>`
+    : mine ? `<span class="badge">✓ You got this</span><button class="link" data-undo="${esc(i.id)}">Undo</button>`
+    : `<span class="badge">✓ Already purchased</span>`;
+}
+function bindBuy(el) {
+  el.querySelectorAll('[data-buy]').forEach(b => b.onclick = () => markBought(b.dataset.buy, b));
+  el.querySelectorAll('[data-undo]').forEach(b => b.onclick = () => undoBought(b.dataset.undo, b));
+}
+function rerender() { const v = location.hash.slice(1); if (v === 'kids') renderKids(); else if (v === 'wishlist') renderWish(); else renderShop(); }
 
 function itemInfo(i) {
   const url = safeUrl(i.link);
@@ -332,7 +385,8 @@ addEventListener('keydown', ev => { if (ev.key === 'Escape') closeViewer(); });
 async function saveItem(ev) {
   ev.preventDefault();
   if (!db) return toast("Can't save right now");
-  const data = { owner: me, name: $('#fName').value.trim(), link: $('#fLink').value.trim(), price: $('#fPrice').value.trim(), notes: $('#fNotes').value.trim() };
+  const kidSel = $('#fKid');
+  const data = { owner: kidSel ? kidSel.value : me, name: $('#fName').value.trim(), link: $('#fLink').value.trim(), price: $('#fPrice').value.trim(), notes: $('#fNotes').value.trim() };
   if (!data.name) return;
   const btn = ev.target.querySelector('.btn'); btn.disabled = true;
   const cur = editing ? items.find(i => i.id === editing) : null;
@@ -345,8 +399,8 @@ async function saveItem(ev) {
       photoCache[id] = photo.data;
     } else if (photo.remove && id) { await db.doc('photos/' + id).delete(); delete photoCache[id]; }
     if (editing) { await db.doc('items/' + editing).update(data); toast('Saved'); }
-    else { data.created = Date.now(); await db.doc('items/' + (id || ('i' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8)))).set(data); toast('Added to your list'); }
-    editing = null; photo = { data: null, remove: false }; renderWish();
+    else { data.created = Date.now(); await db.doc('items/' + (id || ('i' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8)))).set(data); toast(kidSel ? 'Added to ' + data.owner + "'s list" : 'Added to your list'); }
+    editing = null; photo = { data: null, remove: false }; rerender();
   } catch (e) { btn.disabled = false; writeFail(e); }
 }
 
@@ -383,17 +437,12 @@ function renderShop() {
     const list = items.filter(i => i.owner === p);
     return `<section class="person"><h2>${esc(p)} <span>${list.length} item${list.length === 1 ? '' : 's'}</span></h2>
     ${list.length ? `<ul class="items">${list.map(i => {
-      const isB = !!bought[i.id], mine = priv.mine.includes(i.id);
-      const act = !isB ? `<button class="btn small" data-buy="${esc(i.id)}">I bought this</button>`
-        : mine ? `<span class="badge">✓ You got this</span><button class="link" data-undo="${esc(i.id)}">Undo</button>`
-        : `<span class="badge">✓ Already purchased</span>`;
-      return `<li class="item${isB ? ' done' : ''}">${itemInfo(i)}<div class="acts">${act}</div></li>`;
+      return `<li class="item${bought[i.id] ? ' done' : ''}">${itemInfo(i)}<div class="acts">${buyAct(i)}</div></li>`;
     }).join('')}</ul>` : `<div class="empty">${esc(p)} hasn't added anything yet. Check back later.</div>`}</section>`;
   }).join('') + `<p class="note">Purchased items show up for anyone shopping for the same person, but never who bought them.</p>
     <button class="link" id="changeDraw">Picked the wrong names? Change my people</button>`;
   $('#changeDraw').onclick = () => { changing = true; renderShop(); };
-  el.querySelectorAll('[data-buy]').forEach(b => b.onclick = () => markBought(b.dataset.buy, b));
-  el.querySelectorAll('[data-undo]').forEach(b => b.onclick = () => undoBought(b.dataset.undo, b));
+  bindBuy(el);
 }
 
 async function saveDraw(ev) {
@@ -412,7 +461,7 @@ async function markBought(id, b) {
     await db.doc('bought/' + id).set({ at: Date.now(), for: item?.owner || '' });
     bought[id] = true;
     await savePriv({ ...priv, mine: [...new Set([...priv.mine, id])] });
-    renderShop(); toast('Marked as purchased');
+    rerender(); toast('Marked as purchased');
   } catch (e) { b.disabled = false; writeFail(e); }
 }
 
@@ -422,7 +471,7 @@ async function undoBought(id, b) {
     await db.doc('bought/' + id).delete();
     delete bought[id];
     await savePriv({ ...priv, mine: priv.mine.filter(x => x !== id) });
-    renderShop(); toast('Undone');
+    rerender(); toast('Undone');
   } catch (e) { b.disabled = false; writeFail(e); }
 }
 
@@ -465,10 +514,12 @@ route();
     const v = location.hash.slice(1);
     if (v === 'wishlist' && !document.activeElement?.closest('#itemForm')) renderWish();
     if (v === 'shop') renderShop();
+    if (v === 'kids' && !document.activeElement?.closest('#itemForm')) renderKids();
   }, () => {});
   db.collection('bought').onSnapshot(s => {
     bought = {}; s.docs.forEach(d => bought[d.id] = true);
     if (location.hash === '#shop' && !document.activeElement?.closest('#drawForm')) renderShop();
+    if (location.hash === '#kids' && !document.activeElement?.closest('#itemForm')) renderKids();
   }, () => {});
 })();
 }
